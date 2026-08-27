@@ -229,6 +229,23 @@ export async function getPostBySlug(slug: string): Promise<Article | null> {
   return mapPost(posts[0]);
 }
 
+/**
+ * Busca posts por texto libre (título/contenido) con el parámetro ?search= de
+ * WordPress. Devuelve null si la API no responde (para que la página de búsqueda
+ * pueda caer al fallback de mockData); [] si responde pero no hay coincidencias.
+ */
+export async function searchPosts(query: string, perPage = 20): Promise<Article[] | null> {
+  const q = query.trim();
+  if (!q) return [];
+  const params = new URLSearchParams({
+    _embed: "1",
+    per_page: String(perPage),
+    search: q,
+  });
+  const posts = await wpFetch<WpPost[]>(`/posts?${params.toString()}`);
+  return posts ? posts.map(mapPost) : null;
+}
+
 /** Posts de WordPress por categoría; si la API falla o no hay resultados, usa el fallback de mockData. */
 export async function getCategoryArticles(
   categorySlug: string,

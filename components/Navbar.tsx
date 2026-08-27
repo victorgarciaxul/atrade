@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -16,6 +17,19 @@ const navLinks = [
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
+
+  // useRouter (y no un <form action> plano) para que la navegación respete el
+  // basePath /impulsa cuando la web se sirve bajo esa subruta. Se lee el valor
+  // directamente del input del formulario (no de estado controlado).
+  function handleSearch(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const input = e.currentTarget.elements.namedItem("q") as HTMLInputElement | null;
+    const q = (input?.value ?? "").trim();
+    if (!q) return;
+    setMenuOpen(false);
+    router.push(`/search?q=${encodeURIComponent(q)}`);
+  }
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -44,6 +58,25 @@ export default function Navbar() {
           ))}
         </nav>
 
+        {/* Search (desktop) */}
+        <form
+          onSubmit={handleSearch}
+          className="hidden lg:flex items-center border border-gray-200 rounded-full px-3 h-[36px] gap-2 min-w-[160px] focus-within:border-green transition-colors duration-200"
+        >
+          <button type="submit" aria-label="Buscar" className="shrink-0 flex items-center">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#001E78" strokeWidth="2">
+              <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+            </svg>
+          </button>
+          <input
+            type="text"
+            name="q"
+            placeholder="Buscar"
+            aria-label="Buscar en la revista"
+            className="bg-transparent text-[13px] text-primary placeholder:text-primary focus:outline-none w-full"
+          />
+        </form>
+
         {/* Mobile burger */}
         <button
           className="lg:hidden text-primary"
@@ -61,6 +94,24 @@ export default function Navbar() {
       {/* Mobile menu */}
       {menuOpen && (
         <div className="lg:hidden bg-white border-t border-gray-200 px-6 py-4 flex flex-col gap-4">
+          {/* Search (móvil) */}
+          <form
+            onSubmit={handleSearch}
+            className="flex items-center border border-gray-200 rounded-full px-3 h-[40px] gap-2 focus-within:border-green transition-colors duration-200"
+          >
+            <button type="submit" aria-label="Buscar" className="shrink-0 flex items-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#001E78" strokeWidth="2">
+                <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+              </svg>
+            </button>
+            <input
+              type="text"
+              name="q"
+              placeholder="Buscar"
+              aria-label="Buscar en la revista"
+              className="bg-transparent text-[14px] text-primary placeholder:text-primary focus:outline-none w-full"
+            />
+          </form>
           {navLinks.map((link) => (
             <Link
               key={link.label}
