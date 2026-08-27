@@ -32,28 +32,19 @@ export default function BannerImpulsa() {
         </div>
       </div>
 
-      {/* ── MÓVIL (< sm) ──────────────────────────────────────── */}
-      <div className="relative w-full overflow-hidden sm:hidden" style={{ aspectRatio: "16 / 9" }}>
+      {/* ── MÓVIL (< sm): imagen propia con los textos ya incluidos ─ */}
+      {/* Se muestra a todo el ancho y con su alto natural (w-full h-auto),
+          así nunca se recorta ni se cortan los hexágonos. */}
+      <div className="sm:hidden">
         <Image
-          src="/banner-fondo.png"
-          alt=""
-          fill
-          className="object-cover object-center"
+          src="/banner-movil.jpg"
+          alt="Andalucía TRADE IMPULSA — Talento andaluz con respaldo europeo"
+          width={1080}
+          height={1350}
+          className="w-full h-auto"
           priority
           sizes="100vw"
         />
-
-        <div className="absolute left-6 top-[20%]">
-          <p style={{ fontFamily: "var(--font-ttfirs), sans-serif" }} className="text-white font-[600] text-[22px] leading-tight">
-            Andalucía TRADE
-          </p>
-          <h1 style={{ fontFamily: "var(--font-ttfirs), sans-serif" }} className="text-white font-[600] text-[64px] leading-none">
-            IMPULSA
-          </h1>
-          <p style={{ fontFamily: "var(--font-ttfirs), sans-serif" }} className="text-white font-[400] text-[13px] leading-tight mt-1">
-            Talento andaluz con respaldo europeo
-          </p>
-        </div>
       </div>
     </>
   );
