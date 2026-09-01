@@ -3,13 +3,12 @@ import { BASE_PATH } from "./basePath";
 /**
  * Loader personalizado para next/image.
  *
- * Existe para sortear un bug de Next.js cuando la web se sirve bajo un basePath:
- * el componente next/image genera la ruta de las imágenes locales SIN el
- * basePath (`/header-logos.webp`), pero los ficheros de public/ se sirven en
- * `/impulsa/header-logos.webp`. Resultado: todas las imágenes locales salen
- * rotas. Ocurre igual con `unoptimized: true` (comprobado en Next.js 15.5).
+ * Bajo basePath, next/image NO añade el prefijo al src automáticamente
+ * (a diferencia de next/link): es comportamiento documentado de Next.js, no un
+ * bug — hay que añadirlo a mano (ver next.config.ts#Images en la doc oficial).
+ * Este loader automatiza ese añadido para no tener que prefijar cada <Image>
+ * del código a mano y que el mismo código sirva en la raíz y bajo /impulsa.
  *
- * Este loader devuelve la ruta del fichero original con el basePath ya añadido.
  * Nota: al usar un loader personalizado, Next.js no monta el endpoint
  * /_next/image, así que las imágenes se sirven sin redimensionar; es el precio
  * de que funcionen bajo la subruta.

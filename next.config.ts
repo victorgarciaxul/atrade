@@ -32,12 +32,9 @@ const nextConfig: NextConfig = {
   // pueda construir las URLs de imagen también en el navegador.
   env: { NEXT_PUBLIC_BASE_PATH: BASE_PATH },
 
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   images: {
-    // Solo cuando hay basePath: loader propio para sortear el bug de Next.js que
-    // rompe las imágenes locales bajo una subruta (ver lib/imageLoader.ts).
+    // Solo cuando hay basePath: loader propio que añade el prefijo a las imágenes
+    // locales, algo que next/image no hace solo bajo basePath (ver lib/imageLoader.ts).
     // Sin basePath se usa el loader por defecto, que sí optimiza las imágenes.
     ...(BASE_PATH ? { loader: "custom" as const, loaderFile: "./lib/imageLoader.ts" } : {}),
     remotePatterns: [
