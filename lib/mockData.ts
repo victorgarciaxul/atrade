@@ -372,7 +372,7 @@ Con cifras récord de participación, nuevas inversiones, acuerdos estratégicos
   readTime: 5,
   image: "/adm-martes-004.jpg",
   gallery: ["/adm-martes-004.jpg"],
-  videoUrl: "https://www.youtube.com/watch?v=K6QgSygkJWY",
+  videoUrl: "https://www.youtube.com/watch?v=cOALX1nfkWM",
   slug: "adm-sevilla-2026-cifras-record-aeroespacial-andalucia",
 };
 
