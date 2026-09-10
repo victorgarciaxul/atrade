@@ -13,11 +13,15 @@ const WP_HOSTNAME = process.env.WP_HOST ?? "10.240.65.30";
 
 /**
  * Raíz del WordPress y espacio de nombres de la API REST. Las peticiones se
- * construyen con la forma ?rest_route=/wp/v2/... en vez de /wp-json/wp/v2/...
- * (ver wpFetch): así la API responde con independencia de cómo tenga WordPress
- * configurada su URL (siteurl/home) y sus enlaces permanentes. Es lo que permite
- * que esta llamada interna por IP siga funcionando aunque WordPress se sirva bajo
- * una subruta como /impulsa.
+ * construyen con la forma /index.php?rest_route=/wp/v2/... (ver wpFetch):
+ *
+ *   - /index.php: en el proxy Apache de producción, la raíz "/" se reenvía a
+ *     Next.js; solo rutas concretas (incluida /index.php) van a WordPress. Por eso
+ *     NO sirve "/?rest_route=" (caería en Next y la web tiraría de mockData): hay
+ *     que pedir explícitamente /index.php.
+ *   - ?rest_route=: hace que la API REST responda con independencia de cómo tenga
+ *     WordPress configurada su URL (siteurl/home) y sus enlaces permanentes, así
+ *     sigue funcionando aunque WordPress se sirva bajo una subruta como /impulsa.
  */
 const WP_API_ROOT = `http://${WP_HOSTNAME}`;
 const WP_REST_NAMESPACE = "/wp/v2";
@@ -157,10 +161,11 @@ const FETCH_TIMEOUT_MS = 5000;
 
 async function wpFetch<T>(path: string): Promise<T | null> {
   // path llega como "/recurso?query". Se separa la ruta de la query para montar
-  // la URL con ?rest_route=/wp/v2/recurso&query (forma independiente de permalinks).
+  // la URL /index.php?rest_route=/wp/v2/recurso&query (llega a WordPress a través
+  // del proxy y es independiente de permalinks; ver WP_API_ROOT).
   const [route, query = ""] = path.split("?");
   const url =
-    `${WP_API_ROOT}/?rest_route=${WP_REST_NAMESPACE}${route}` +
+    `${WP_API_ROOT}/index.php?rest_route=${WP_REST_NAMESPACE}${route}` +
     (query ? `&${query}` : "");
   try {
     const res = await fetch(url, {
