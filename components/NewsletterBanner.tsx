@@ -6,11 +6,11 @@ export default function NewsletterBanner() {
       <section className="bg-white border-t border-gray-100 py-14">
         <div className="max-w-[640px] mx-auto px-6 flex flex-col items-center text-center gap-4">
           <p className="font-brand font-[700] text-[26px] text-secondary tracking-wide uppercase">
-            Andalucía TRADE{" "}
+            Andalucía TRADE Impulsa{" "}
             <span className="text-primary">Newsletter</span>
           </p>
           <p className="text-secondary text-[15px] leading-relaxed">
-            Recibe las últimas noticias de Andalucía TRADE en tu correo.
+            Recibe las últimas noticias de Andalucía TRADE Impulsa en tu correo.
           </p>
           <div className="w-full mt-2">
             <iframe
