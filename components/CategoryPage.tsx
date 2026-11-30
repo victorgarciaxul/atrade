@@ -192,6 +192,7 @@ function VideoEmbed({ url, title, className }: { url: string; title: string; cla
       title={title}
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
       allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
       className={className}
       style={{ border: 0 }}
     />

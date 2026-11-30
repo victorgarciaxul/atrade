@@ -260,3 +260,32 @@ export async function getCategoryArticles(
   const posts = await getPosts({ categorySlug, perPage });
   return posts && posts.length > 0 ? posts : fallback;
 }
+
+/** Artículos relacionados (misma categoría primero) y últimos, para la vista de un artículo. */
+export async function getRelatedPosts(
+  article: Article
+): Promise<{ sidebarItems: Article[]; latest: Article[] }> {
+  const pool = ((await getPosts({ perPage: 12 })) ?? []).filter((a) => a.id !== article.id);
+  const related = pool.filter((a) => a.category === article.category).slice(0, 4);
+  const sidebarItems = [...related, ...pool.filter((a) => !related.includes(a))].slice(0, 4);
+  const latest = pool.filter((a) => !sidebarItems.includes(a)).slice(0, 4);
+  return { sidebarItems, latest };
+}
+
+/**
+ * Borrador (o cambios sin publicar) para la vista previa. Lo sirve el plugin
+ * wordpress/mu-plugins/atrade-preview.php, que valida el enlace firmado: aquí no
+ * hace falta ninguna clave. Devuelve null si el enlace no es válido, ha
+ * caducado o WordPress no responde. Nunca se cachea.
+ */
+export async function getPreviewPost(id: string, exp: string, sig: string): Promise<Article | null> {
+  if (!/^\d+$/.test(id) || !/^\d+$/.test(exp) || !/^[a-f0-9]{64}$/.test(sig)) return null;
+  const url = `${WP_API_ROOT}/index.php?rest_route=/atrade/v1/preview&id=${id}&exp=${exp}&sig=${sig}`;
+  try {
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    if (!res.ok) return null;
+    return mapPost((await res.json()) as WpPost);
+  } catch {
+    return null;
+  }
+}

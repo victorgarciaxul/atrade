@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import localFont from "next/font/local";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Analytics from "@/components/Analytics";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -48,7 +48,7 @@ export default function RootLayout({
         <Footer />
         <FloatingWidgets />
       </body>
-      <GoogleAnalytics gaId="G-FEFNYNTTFF" />
+      <Analytics />
     </html>
   );
 }
