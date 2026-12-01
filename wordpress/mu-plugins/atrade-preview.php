@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name: Andalucía TRADE – Vista previa en la web
- * Description: Lleva el botón "Vista previa" a la web (/preview) con un enlace firmado y con caducidad.
+ * Plugin Name: Andalucía TRADE – Enlaces y vista previa en la web
+ * Description: Lleva "Ver entrada" a /article/<slug> y "Vista previa" a /preview con un enlace firmado y con caducidad.
  *
  * Instalación: copiar este fichero en wp-content/mu-plugins/. No necesita
  * configuración: la firma usa las claves secretas del propio wp-config.php.
@@ -25,6 +25,16 @@ function atrade_preview_url($id) {
         home_url('/preview')
     );
 }
+
+// Enlace de las entradas publicadas ("Ver entrada", enlace permanente): en la
+// web viven en /article/<slug>, no en /<slug> como las genera WordPress. Con
+// $leavename el editor pide la plantilla del enlace permanente y no se toca.
+add_filter('post_link', function ($link, $post, $leavename) {
+    if ($leavename || $post->post_type !== 'post' || $post->post_status !== 'publish' || !$post->post_name) {
+        return $link;
+    }
+    return home_url('/article/' . $post->post_name);
+}, 99, 3);
 
 // Vista previa desde el listado de entradas y de cambios sin publicar.
 add_filter('preview_post_link', function ($link, $post) {
