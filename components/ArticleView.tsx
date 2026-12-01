@@ -3,6 +3,7 @@ import Link from "next/link";
 import ArticleCard from "@/components/ArticleCard";
 import Breadcrumb from "@/components/Breadcrumb";
 import GalleryLightbox from "@/components/GalleryLightbox";
+import { dedupeIntro } from "@/lib/intro";
 import { Article } from "@/lib/types";
 
 const categoryHref: Record<string, string> = {
@@ -34,13 +35,15 @@ export default function ArticleView({ article, sidebarItems, latest }: ArticleVi
     .map((block) => block.match(IMAGE_BLOCK_RE)?.[1])
     .filter((src): src is string => Boolean(src));
 
-  const bodyBlocks = allBodyBlocks.filter(
+  const textBlocks = allBodyBlocks.filter(
     (block) =>
       !IMAGE_BLOCK_RE.test(block) &&
       // Si el propio contenido de WordPress trae un heading "Galería" justo antes
       // de las imágenes, se omite: la sección de galería de abajo ya pone el suyo.
       !(bodyGalleryImages.length > 0 && block.trim() === "## Galería")
   );
+
+  const { excerpt, blocks: bodyBlocks } = dedupeIntro(article.excerpt, textBlocks);
 
   const galleryImages =
     article.gallery && article.gallery.length > 0 ? article.gallery : bodyGalleryImages;
@@ -70,9 +73,9 @@ export default function ArticleView({ article, sidebarItems, latest }: ArticleVi
           </h1>
 
           {/* Entradilla */}
-          {article.excerpt && (
+          {excerpt && (
             <p className="text-secondary text-lg leading-relaxed mb-6">
-              {article.excerpt}
+              {excerpt}
             </p>
           )}
 
