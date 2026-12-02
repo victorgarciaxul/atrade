@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { allArticlesExtended } from "@/lib/mockData";
+import { getCategoryArticles } from "@/lib/wordpress";
 import Breadcrumb from "@/components/Breadcrumb";
 
-export default function StreamingPage() {
-  const all = allArticlesExtended.filter((a) => a.category === "Streaming");
+export default async function StreamingPage() {
+  const fallback = allArticlesExtended.filter((a) => a.category === "Streaming");
+  const all = await getCategoryArticles("streaming", fallback, 7);
 
   if (all.length === 0) {
     return (
@@ -26,7 +28,7 @@ export default function StreamingPage() {
       </div>
 
       {/* Vídeo destacado */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-16">
+      <div className="grid grid-cols-1 lg:grid-cols-2 lg:items-center gap-10 mb-16">
         <div className="rounded-2xl overflow-hidden bg-gray-900">
           {all[0].videoUrl ? (
             <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>

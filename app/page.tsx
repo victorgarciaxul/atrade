@@ -14,6 +14,7 @@ import {
   adm,
   eleeeuu,
   peru,
+  allArticlesExtended,
 } from "@/lib/mockData";
 import { Article } from "@/lib/types";
 
@@ -123,11 +124,12 @@ function CategorySection({ title, articles, href, featured }: { title: string; a
 }
 
 export default async function Home() {
-  const [entrevista, tuProyectoCuenta, aFondo, tradeInforma, enFemenino] = await Promise.all([
+  const [entrevista, tuProyectoCuenta, aFondo, tradeInforma, streaming, enFemenino] = await Promise.all([
     getCategoryArticles("entrevista", [antoniocastro], 1),
     getCategoryArticles("tu-proyecto-cuenta", [ariema, toneleria], 2),
     getCategoryArticles("a-fondo", [featuredArticle], 1),
     getCategoryArticles("andalucia-trade-informa", [adm, eleeeuu, peru], 3),
+    getCategoryArticles("streaming", allArticlesExtended.filter((a) => a.category === "Streaming"), 1),
     getCategoryArticles("en-femenino", [aceitunastorrent], 1),
   ]);
 
@@ -161,6 +163,13 @@ export default async function Home() {
         articles={tradeInforma}
         href="/andalucia-trade-informa"
         featured
+      />
+
+      {/* Streaming: último vídeo publicado */}
+      <CategorySection
+        title="Streaming"
+        articles={streaming}
+        href="/streaming"
       />
 
       {/* En femenino */}
